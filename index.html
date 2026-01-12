@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emre</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .drop-zone {
+            transition: all 0.3s ease;
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='12' ry='12' stroke='%233B82F6FF' stroke-width='2' stroke-dasharray='12%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+        }
+        .drop-zone.active {
+            background-color: #eff6ff;
+            transform: scale(1.02);
+            border-color: #2563eb;
+        }
+        .drop-zone.filled {
+            background-image: none;
+            border: 2px solid #10b981;
+            background-color: #ecfdf5;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><path d="M14 2v6h6"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+                    <span class="font-bold text-xl text-slate-900 tracking-tight">FileBinder<span class="text-brand-600">Emre</span></span>
+                </div>
+                <div class="text-sm text-slate-500 hidden sm:block">Güvenli Client-Side Birleştirme</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">Dosyalarınızı Kolayca Birleştirin</h1>
+            <p class="text-slate-600 max-w-2xl mx-auto">İki dosyayı tek bir dosyada birleştirin. <span class="font-semibold text-brand-600">.exe, .zip</span> veya <span class="font-semibold text-brand-600">.bat</span> dosyalarını destekler. Verileriniz sunucuya yüklenmez.</p>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="alertBox" class="hidden mb-6 p-4 rounded-lg border flex items-center gap-3 fade-in">
+            <svg id="alertIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span id="alertMessage" class="font-medium text-sm"></span>
+        </div>
+
+        <!-- Drop Zones Container -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8 relative">
+            
+            <!-- Link Connector Icon (Mobile Hidden, Desktop Absolute Center) -->
+            <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-white p-2 rounded-full shadow-md border border-slate-200 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </div>
+
+            <!-- File 1 Zone -->
+            <div class="relative group">
+                <input type="file" id="file1Input" class="hidden" accept=".exe,.zip,.bat">
+                <div id="dropZone1" class="drop-zone bg-white h-64 rounded-xl flex flex-col items-center justify-center p-6 cursor-pointer text-center hover:bg-slate-50">
+                    <div id="content1" class="flex flex-col items-center pointer-events-none">
+                        <div class="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mb-4 text-brand-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg text-slate-800">1. Dosyayı Seçin</h3>
+                        <p class="text-slate-500 text-sm mt-2">Sürükleyip bırakın veya tıklayın</p>
+                        <p class="text-xs text-slate-400 mt-1">(.exe, .zip, .bat)</p>
+                    </div>
+                    <!-- File Info State -->
+                    <div id="fileInfo1" class="hidden flex-col items-center w-full fade-in">
+                        <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                        </div>
+                        <p id="fileName1" class="font-medium text-slate-800 truncate w-full text-center px-4"></p>
+                        <p id="fileSize1" class="text-xs text-slate-500 mt-1"></p>
+                        <button onclick="clearFile(1, event)" class="mt-3 text-xs text-red-500 hover:text-red-700 font-medium px-3 py-1 bg-red-50 rounded hover:bg-red-100 transition-colors">Kaldır</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File 2 Zone -->
+            <div class="relative group">
+                <input type="file" id="file2Input" class="hidden" accept=".exe,.zip,.bat">
+                <div id="dropZone2" class="drop-zone bg-white h-64 rounded-xl flex flex-col items-center justify-center p-6 cursor-pointer text-center hover:bg-slate-50">
+                    <div id="content2" class="flex flex-col items-center pointer-events-none">
+                        <div class="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mb-4 text-brand-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg text-slate-800">2. Dosyayı Seçin</h3>
+                        <p class="text-slate-500 text-sm mt-2">Sürükleyip bırakın veya tıklayın</p>
+                        <p class="text-xs text-slate-400 mt-1">(.exe, .zip, .bat)</p>
+                    </div>
+                    <!-- File Info State -->
+                    <div id="fileInfo2" class="hidden flex-col items-center w-full fade-in">
+                        <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                        </div>
+                        <p id="fileName2" class="font-medium text-slate-800 truncate w-full text-center px-4"></p>
+                        <p id="fileSize2" class="text-xs text-slate-500 mt-1"></p>
+                        <button onclick="clearFile(2, event)" class="mt-3 text-xs text-red-500 hover:text-red-700 font-medium px-3 py-1 bg-red-50 rounded hover:bg-red-100 transition-colors">Kaldır</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Area -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+            
+            <!-- Progress Bar -->
+            <div id="progressContainer" class="w-full max-w-lg mb-4 hidden">
+                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                    <span>İşleniyor...</span>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Merge Button -->
+            <button id="mergeBtn" disabled class="group relative w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-300 text-slate-500 px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-300 cursor-not-allowed">
+                <span>Dosyaları Birleştir</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </button>
+
+            <!-- Result Area -->
+            <div id="resultArea" class="hidden mt-6 w-full max-w-lg text-center fade-in bg-green-50 border border-green-200 rounded-lg p-6">
+                <div class="flex justify-center mb-2 text-green-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <h3 class="text-green-800 font-bold text-lg mb-1">Birleştirme Başarılı!</h3>
+                <p class="text-green-700 text-sm mb-4">Yeni dosyanız hazır.</p>
+                <a id="downloadLink" href="#" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Dosyayı İndir
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 mt-4">
+        <div class="container mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>&copy; 2026 FileBinderEmre. Tüm işlemler tarayıcınızda gerçekleşir.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State
+        const files = { 1: null, 2: null };
+        const ALLOWED_EXTS = ['exe', 'zip', 'bat'];
+
+        // Elements
+        const dropZone1 = document.getElementById('dropZone1');
+        const dropZone2 = document.getElementById('dropZone2');
+        const file1Input = document.getElementById('file1Input');
+        const file2Input = document.getElementById('file2Input');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultArea = document.getElementById('resultArea');
+        const downloadLink = document.getElementById('downloadLink');
+        const alertBox = document.getElementById('alertBox');
+        const alertMessage = document.getElementById('alertMessage');
+        const alertIcon = document.getElementById('alertIcon');
+
+        // Helper: Format Bytes
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // Helper: Get Extension
+        function getExt(filename) {
+            return filename.split('.').pop().toLowerCase();
+        }
+
+        // Helper: Show Alert
+        function showAlert(msg, type = 'error') {
+            alertBox.classList.remove('hidden');
+            alertMessage.textContent = msg;
+            
+            if (type === 'error') {
+                alertBox.className = 'mb-6 p-4 rounded-lg border flex items-center gap-3 fade-in bg-red-50 border-red-200 text-red-700';
+                alertIcon.classList.add('text-red-500');
+            } else {
+                alertBox.className = 'mb-6 p-4 rounded-lg border flex items-center gap-3 fade-in bg-blue-50 border-blue-200 text-blue-700';
+                alertIcon.classList.add('text-blue-500');
+            }
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                alertBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        // UI: Set File
+        function setFile(slot, file) {
+            const ext = getExt(file.name);
+            
+            // Validation 1: Allowed extension
+            if (!ALLOWED_EXTS.includes(ext)) {
+                showAlert(`Sadece .exe, .zip veya .bat dosyaları kabul edilir. (${file.name})`);
+                return;
+            }
+
+            // Validation 2: Match other file if exists
+            const otherSlot = slot === 1 ? 2 : 1;
+            if (files[otherSlot]) {
+                const otherExt = getExt(files[otherSlot].name);
+                if (otherExt !== ext) {
+                    showAlert(`Dosya türleri eşleşmiyor! İlk dosya .${otherExt} türünde.`);
+                    return;
+                }
+            }
+
+            files[slot] = file;
+
+            // Update UI
+            document.getElementById(`content${slot}`).classList.add('hidden');
+            document.getElementById(`fileInfo${slot}`).classList.remove('hidden');
+            document.getElementById(`fileInfo${slot}`).classList.add('flex');
+            document.getElementById(`fileName${slot}`).textContent = file.name;
+            document.getElementById(`fileSize${slot}`).textContent = formatBytes(file.size);
+            document.getElementById(`dropZone${slot}`).classList.add('filled');
+
+            checkReady();
+        }
+
+        // UI: Clear File
+        function clearFile(slot, e) {
+            if(e) e.stopPropagation();
+            files[slot] = null;
+            
+            // Reset Input
+            document.getElementById(`file${slot}Input`).value = '';
+
+            // Update UI
+            document.getElementById(`content${slot}`).classList.remove('hidden');
+            document.getElementById(`fileInfo${slot}`).classList.add('hidden');
+            document.getElementById(`fileInfo${slot}`).classList.remove('flex');
+            document.getElementById(`dropZone${slot}`).classList.remove('filled');
+            
+            resultArea.classList.add('hidden');
+            checkReady();
+        }
+
+        // Check if ready to merge
+        function checkReady() {
+            if (files[1] && files[2]) {
+                mergeBtn.disabled = false;
+                mergeBtn.classList.remove('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+                mergeBtn.classList.add('bg-brand-600', 'text-white', 'hover:bg-brand-700', 'shadow-lg', 'shadow-brand-500/30');
+            } else {
+                mergeBtn.disabled = true;
+                mergeBtn.classList.add('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+                mergeBtn.classList.remove('bg-brand-600', 'text-white', 'hover:bg-brand-700', 'shadow-lg', 'shadow-brand-500/30');
+            }
+        }
+
+        // Drag & Drop Handlers
+        function setupDragDrop(zone, slot) {
+            const input = document.getElementById(`file${slot}Input`);
+
+            zone.addEventListener('click', () => input.click());
+            
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length) setFile(slot, e.target.files[0]);
+            });
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.add('active'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.remove('active'), false);
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const file = dt.files[0];
+                if (file) setFile(slot, file);
+            });
+        }
+
+        setupDragDrop(dropZone1, 1);
+        setupDragDrop(dropZone2, 2);
+
+        // MERGE LOGIC
+        mergeBtn.addEventListener('click', async () => {
+            if (!files[1] || !files[2]) return;
+
+            // UI Reset
+            resultArea.classList.add('hidden');
+            progressContainer.classList.remove('hidden');
+            mergeBtn.disabled = true;
+            
+            const ext = getExt(files[1].name);
+            const outputName = `birlestirilmis_${Date.now()}.${ext}`;
+
+            try {
+                // Simulate Progress (FileReader is fast for small files, but good for UX)
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 5;
+                    if(progress > 90) clearInterval(interval);
+                    progressBar.style.width = `${progress}%`;
+                    progressText.textContent = `${progress}%`;
+                }, 50);
+
+                let finalBlob;
+
+                if (ext === 'bat') {
+                    // Text Append
+                    const text1 = await files[1].text();
+                    const text2 = await files[2].text();
+                    
+                    const separator = "\r\n\r\nREM ==========================================\r\nREM === DOSYA BIRLESTIRICI AYIRICI ===\r\nREM ==========================================\r\n\r\n";
+                    const combined = text1 + separator + text2;
+                    
+                    finalBlob = new Blob([combined], { type: 'text/plain' });
+
+                } else {
+                    // Binary Append (.exe, .zip)
+                    const buffer1 = await files[1].arrayBuffer();
+                    const buffer2 = await files[2].arrayBuffer();
+                    
+                    // Create combined Blob
+                    finalBlob = new Blob([buffer1, buffer2], { type: 'application/octet-stream' });
+                }
+
+                // Finish Progress
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+                progressText.textContent = '100%';
+
+                // Create Download Link
+                const url = URL.createObjectURL(finalBlob);
+                downloadLink.href = url;
+                downloadLink.download = outputName;
+
+                // Show Result
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    resultArea.classList.remove('hidden');
+                    mergeBtn.disabled = false;
+                }, 600);
+
+            } catch (error) {
+                console.error(error);
+                showAlert('Birleştirme sırasında beklenmeyen bir hata oluştu.');
+                progressContainer.classList.add('hidden');
+                mergeBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
